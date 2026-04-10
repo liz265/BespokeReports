@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bespoke Real Estate — Client Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0e0e0c;--bg2:#141410;--bg3:#1a1a14;--border:#2a2a22;--border2:#1e1e18;--gold:#c8b47a;--text:#e8e0cc;--text-muted:#8a7d5e;--text-dim:#5a5444;--green:#6a9e5a;--green-bg:#1a2318;--green-border:#3a5e2a}
+body{background:var(--bg);color:var(--text);font-family:'Montserrat',sans-serif;font-weight:400;line-height:1.6;min-height:100vh}
+#loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;gap:20px;transition:opacity 0.4s}
+.loader-brand{font-size:9px;letter-spacing:0.35em;color:var(--text-muted);font-weight:600;text-transform:uppercase}
+.loader-bar-bg{width:200px;height:1px;background:var(--border)}
+.loader-bar{height:1px;background:var(--gold);width:0%;transition:width 0.5s ease}
+.loader-status{font-size:10px;color:var(--text-dim);letter-spacing:0.1em}
+#error-banner{display:none;background:#1e1010;border:0.5px solid #5a2a2a;border-radius:3px;padding:14px 18px;margin:20px 0;font-size:12px;color:#c07070;line-height:1.8}
+#error-banner strong{color:#e07070;display:block;margin-bottom:6px;font-size:13px}
+.header{text-align:center;padding:52px 24px 40px;border-bottom:0.5px solid var(--border);position:relative}
+.header::after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:60px;height:1px;background:var(--gold)}
+.brand{font-size:9px;letter-spacing:0.35em;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:14px}
+.property-name{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;color:var(--text);letter-spacing:0.04em;line-height:1.1;margin-bottom:6px}
+.property-subname{font-size:12px;color:var(--text-muted);letter-spacing:0.1em;margin-bottom:10px}
+.report-meta{font-size:10px;letter-spacing:0.2em;color:var(--text-muted);text-transform:uppercase}
+.report-meta span{color:var(--gold)}
+.container{max-width:960px;margin:0 auto;padding:0 24px}
+.section{margin:0 0 8px}
+.section-label{font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-muted);font-weight:600;padding:28px 0 14px;border-top:0.5px solid var(--border2);display:flex;align-items:center;gap:12px}
+.section-label::after{content:'';flex:1;height:0.5px;background:var(--border2)}
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:3px;padding:20px 24px;margin-bottom:10px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.stat{background:var(--bg2);border:0.5px solid var(--border);border-radius:3px;padding:16px 18px}
+.stat-label{font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;font-weight:600}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--gold);line-height:1}
+.prop-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid var(--border2);gap:20px}
+.prop-row:last-child{border-bottom:none}
+.prop-key{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);font-weight:600;flex-shrink:0}
+.prop-val{font-size:13px;color:var(--text);text-align:right}
+.prop-val.gold{color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300}
+.badge{display:inline-block;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;padding:3px 10px;border-radius:2px;font-weight:600}
+.badge-active{background:var(--green-bg);color:var(--green);border:0.5px solid var(--green-border)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);text-align:left;padding:0 12px 12px 0;border-bottom:0.5px solid var(--border);font-weight:600}
+th:last-child{padding-right:0}
+td{padding:11px 12px 11px 0;border-bottom:0.5px solid var(--border2);color:#c8c0a8;vertical-align:top}
+td:last-child{padding-right:0}
+tr:last-child td{border-bottom:none}
+.feedback-cell{font-size:11px;color:var(--text-dim);font-style:italic}
+.brief-group{margin-bottom:20px}
+.brief-group:last-child{margin-bottom:0}
+.brief-group-title{font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--border2)}
+.brief-item{border-bottom:0.5px solid var(--border2)}
+.brief-item:last-child{border-bottom:none}
+.brief-item-header{display:flex;align-items:center;justify-content:space-between;padding:12px 0;cursor:pointer;user-select:none}
+.brief-item-header:hover .brief-item-name{color:var(--gold)}
+.brief-item-name{font-size:13px;font-weight:500;color:var(--text);transition:color 0.15s}
+.brief-toggle{width:20px;height:20px;border:0.5px solid var(--border);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-dim);flex-shrink:0;transition:all 0.15s;background:none}
+.brief-toggle.open{border-color:#5a4a20;color:var(--gold)}
+.brief-subitems{display:none;padding-bottom:10px}
+.brief-subitems.open{display:block}
+.brief-subitem{display:flex;gap:12px;padding:5px 0 0 12px}
+.brief-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:7px}
+.brief-subitem-text{font-size:12px;color:#c8c0a8;line-height:1.6}
+.social-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.platform-tabs{display:flex;gap:6px}
+.platform-tab{font-size:8px;letter-spacing:0.15em;text-transform:uppercase;font-weight:600;padding:6px 16px;border-radius:2px;cursor:pointer;border:0.5px solid var(--border);color:var(--text-dim);background:none;font-family:'Montserrat',sans-serif;transition:all 0.15s}
+.platform-tab.active{color:var(--gold);border-color:#5a4a20;background:#1e1a10}
+.platform-panel{display:none}
+.platform-panel.active{display:block}
+.social-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:14px}
+.social-card{background:var(--bg3);border:0.5px solid var(--border);border-radius:3px;overflow:hidden}
+.social-card-header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:0.5px solid var(--border2)}
+.social-avatar{width:32px;height:32px;border-radius:50%;background:#2a2418;border:0.5px solid #5a4a20;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--gold);flex-shrink:0}
+.social-handle{font-size:11px;font-weight:600;color:var(--text)}
+.social-date{font-size:10px;color:var(--text-dim)}
+.social-badge{margin-left:auto;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);font-weight:600}
+.social-embed-zone{min-height:200px;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-bottom:0.5px solid var(--border2);padding:20px 16px}
+.social-embed-zone .hint{font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);text-align:center;line-height:1.8}
+.social-embed-zone .hint strong{color:var(--text-muted);display:block;margin-bottom:4px;font-weight:600}
+.social-caption{padding:12px 14px}
+.social-caption p{font-size:11px;color:#c8c0a8;line-height:1.65;margin-bottom:10px}
+.social-stats{display:flex;gap:16px}
+.social-stat{font-size:10px;color:var(--text-dim)}
+.social-stat span{color:var(--text-muted);font-weight:600}
+.platform-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:14px;border-top:0.5px solid var(--border2)}
+.embed-block{margin-bottom:20px}
+.embed-block:last-child{margin-bottom:0}
+.embed-block-label{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.embed-block-label::after{content:'';flex:1;height:0.5px;background:var(--border2)}
+.video-wrap{position:relative;width:100%;padding-bottom:56.25%;background:#000;border-radius:3px;overflow:hidden;border:0.5px solid var(--border)}
+.video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none}
+.website-wrap{width:100%;height:500px;border-radius:3px;overflow:hidden;border:0.5px solid var(--border);background:#fff;position:relative}
+.website-wrap iframe{width:100%;height:100%;border:none}
+.website-badge{position:absolute;top:10px;right:10px;background:rgba(14,14,12,0.9);border:0.5px solid var(--border);border-radius:2px;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);padding:4px 10px;font-weight:600}
+.pdf-wrap{width:100%;height:620px;border-radius:3px;overflow:hidden;border:0.5px solid var(--border);background:var(--bg3)}
+.pdf-wrap iframe{width:100%;height:100%;border:none}
+.embed-placeholder{background:var(--bg3);border:0.5px dashed var(--border);border-radius:3px;min-height:120px;display:flex;align-items:center;justify-content:center}
+.embed-placeholder p{font-size:10px;color:var(--text-dim);letter-spacing:0.1em;text-transform:uppercase}
+.skeleton{background:var(--bg3);border-radius:2px;display:inline-block;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:0.3}50%{opacity:0.7}}
+.link-bar{background:var(--bg2);border:0.5px solid var(--border);border-radius:3px;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
+.link-url{font-size:11px;color:var(--text-dim);letter-spacing:0.05em}
+.link-btn{font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);border:0.5px solid #5a4a20;border-radius:2px;padding:7px 18px;cursor:pointer;background:none;font-family:'Montserrat',sans-serif;font-weight:600;transition:background 0.2s;flex-shrink:0}
+.link-btn:hover{background:#1e1a10}
+.platform-link-btn{display:inline-block;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);border:0.5px solid #5a4a20;border-radius:2px;padding:7px 16px;text-decoration:none;font-family:'Montserrat',sans-serif;font-weight:600;transition:background 0.2s}
+.platform-link-btn:hover{background:#1e1a10}
+footer{text-align:center;padding:40px 24px 48px;border-top:0.5px solid var(--border2);margin-top:32px}
+footer .brand{margin-bottom:6px}
+footer p{font-size:10px;color:var(--text-dim)}
+@media(max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr)}.property-name{font-size:26px}.social-grid{grid-template-columns:1fr}.platform-totals{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-brand">Bespoke Real Estate</div>
+  <div class="loader-bar-bg"><div class="loader-bar" id="loader-bar"></div></div>
+  <div class="loader-status" id="loader-status">Connecting to Monday.com...</div>
+</div>
+
+<header class="header">
+  <div class="container">
+    <div class="brand">Bespoke Real Estate</div>
+    <h1 class="property-name" id="hdr-address">&nbsp;</h1>
+    <div class="property-subname" id="hdr-city"></div>
+    <div class="report-meta">Client Report &nbsp;&middot;&nbsp; <span id="hdr-date"></span></div>
+  </div>
+</header>
+
+<main class="container">
+  <div id="error-banner"><strong id="error-msg">Error</strong><span id="error-detail"></span></div>
+
+  <div class="section">
+    <div class="section-label">Listing overview</div>
+    <div class="card">
+      <div class="prop-row"><span class="prop-key">Address</span><span class="prop-val" id="ov-address"><span class="skeleton" style="width:220px;height:13px;"></span></span></div>
+      <div class="prop-row"><span class="prop-key">Current ask price</span><span class="prop-val gold" id="ov-price"><span class="skeleton" style="width:140px;height:20px;"></span></span></div>
+      <div class="prop-row"><span class="prop-key">Stage</span><span class="prop-val" id="ov-status"><span class="skeleton" style="width:80px;height:20px;border-radius:2px;"></span></span></div>
+      <div class="prop-row"><span class="prop-key">Days on market</span><span class="prop-val" id="ov-dom"><span class="skeleton" style="width:40px;height:13px;"></span></span></div>
+      <div class="prop-row"><span class="prop-key">Bedrooms</span><span class="prop-val" id="ov-bed"><span class="skeleton" style="width:60px;height:13px;"></span></span></div>
+      <div class="prop-row"><span class="prop-key">Bathrooms</span><span class="prop-val" id="ov-bath"><span class="skeleton" style="width:60px;height:13px;"></span></span></div>
+      <div class="prop-row"><span class="prop-key">Square footage</span><span class="prop-val" id="ov-sqft"><span class="skeleton" style="width:90px;height:13px;"></span></span></div>
+      <div class="prop-row"><span class="prop-key">Type</span><span class="prop-val" id="ov-type"><span class="skeleton" style="width:100px;height:13px;"></span></span></div>
+      
+      <div class="prop-row"><span class="prop-key">Date listed</span><span class="prop-val" id="ov-listed"><span class="skeleton" style="width:110px;height:13px;"></span></span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Sales Engagement</div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-label">Total showings</div><div class="stat-val" id="se-showings">-</div></div>
+      <div class="stat"><div class="stat-label">Total inquiries</div><div class="stat-val" id="se-inquiries">-</div></div>
+      <div class="stat"><div class="stat-label">Total outreach</div><div class="stat-val" id="se-outreach">-</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Showings</div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-label">Total showings</div><div class="stat-val" id="st-show-total">-</div></div>
+      <div class="stat"><div class="stat-label">Last 30 days</div><div class="stat-val" id="st-show-30">-</div></div>
+      <div class="stat"><div class="stat-label">Avg / week</div><div class="stat-val" id="st-show-avg">-</div></div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Date</th><th>Buyer</th><th>Feedback</th></tr></thead>
+        <tbody id="showings-body"><tr><td colspan="3"><span class="skeleton" style="width:100%;height:11px;display:block;margin:8px 0;"></span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Open houses</div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-label">Total events</div><div class="stat-val" id="st-oh-total">-</div></div>
+      <div class="stat"><div class="stat-label">Total attendees</div><div class="stat-val" id="st-oh-att">-</div></div>
+      <div class="stat"><div class="stat-label">Avg per event</div><div class="stat-val" id="st-oh-avg">-</div></div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Date</th><th>Attendees</th></tr></thead>
+        <tbody id="oh-body"><tr><td colspan="2"><span class="skeleton" style="width:100%;height:11px;display:block;margin:8px 0;"></span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Engagement &amp; analytics</div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-label">Website views</div><div class="stat-val" id="eng-web">-</div></div>
+      <div class="stat"><div class="stat-label">Brochure views</div><div class="stat-val" id="eng-brochure">-</div></div>
+      <div class="stat"><div class="stat-label">YouTube views</div><div class="stat-val" id="eng-video">-</div></div>
+    </div>
+    <div class="embed-block">
+      <div class="embed-block-label">Listing video</div>
+      <div id="video-container"><div class="embed-placeholder"><p>Loading...</p></div></div>
+    </div>
+    <div class="embed-block">
+      <div class="embed-block-label">Listing website</div>
+      <div id="website-container"><div class="embed-placeholder"><p>Loading...</p></div></div>
+    </div>
+    <div class="embed-block">
+      <div class="embed-block-label">Digital brochure</div>
+      <div id="brochure-container"><div class="embed-placeholder"><p>Loading...</p></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Marketing</div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Name</th><th>Date</th></tr></thead>
+        <tbody id="marketing-body"><tr><td colspan="2"><span class="skeleton" style="width:100%;height:11px;display:block;margin:8px 0;"></span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Social media</div>
+    <div id="social-section"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Brief</div>
+    <div class="card" id="brief-card">
+      <div class="skeleton" style="width:60%;height:13px;margin-bottom:12px;"></div>
+      <div class="skeleton" style="width:80%;height:11px;margin-bottom:8px;"></div>
+      <div class="skeleton" style="width:70%;height:11px;"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Share this report</div>
+    <div class="link-bar">
+      <span class="link-url" id="share-url">bespoke.reports/...</span>
+      <button class="link-btn" onclick="copyLink(this)">Copy link</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="brand">Bespoke Real Estate</div>
+    <p>This report is confidential and prepared exclusively for the property owner.</p>
+  </div>
+</footer>
+
+<script>
+var TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJ0aWQiOjY0MjYzMzIzMywiYWFpIjoxMSwidWlkIjo0MzMyNDcxMSwiaWFkIjoiMjAyNi0wNC0wN1QxNzoyMDoyNi4wODBaIiwicGVyIjoibWU6d3JpdGUiLCJhY3RpZCI6NzMyNDI4NiwicmduIjoidXNlMSJ9.lLxPBQvbzX1YPho-rOuf76ehXlAK9lVoJKxapAKOZ4Y';
+var BOARDS           = { listings:'18390780274', activities:'18390780268', brief:'18398842735', marketing:'9150584808', buyers:'18405256903', contacts:'18390780265' };
+
+// Exact column IDs from your Monday schema
+var C = {
+  city:'text_mkxt3762', state:'text_mkxtmyft', zip:'text_mkxt9afr',
+  stage:'color_mkxn5qh4', type:'color_mm0xp0wg', contractType:'dropdown_mkxk8vy5',
+  price:'property_price', dateListed:'date_mkqwxp66', dom:'formula_mkqp8901',
+  sqft:'property_sqft', bed:'text_mkqwdqm6', bath:'text_mkqwybb2',
+  propertyType:'dropdown_mkrdm28p',
+  webLink:'link', webViews:'numeric_mktsjfyj',
+  brochureLink:'link_mkqptbh4', brochureViews:'numeric_mktsbz7e',
+  videoLink:'link_mkr0ajv4', videoViews:'numeric_mkts2w26',
+  // Activities columns
+  actDate:'date_mkrcgdvv', actFeedback:'long_text_mksfdzhq', actAttendees:'formula_mkqpfr5y', actQuantity:'numeric_mm27m10m',
+  // Buyer board column (name is the contact name)
+  buyerName:'name',
+  // Marketing board columns
+  mktCategory:'color_mkthctce', mktDate:'date4', mktStatus:'color_mkthe863',
+  mktCost:'numeric_mkthgwnc', mktCompany:'text_mkthftpe', mktSpecs:'text_mkthj62v',
+  mktRecipients:'text_mkrbtc7x', mktRelatedListing:'board_relation_mkqyjpn8',
+  hashtag:'text_mkqp5zfh',
+  socialPostDates:'text_mkqp64w4'
+};
+
+async function api(q, vars) {
+  var body = JSON.stringify(vars ? {query:q,variables:vars} : {query:q});
+  var res;
+  try {
+    res = await fetch('https://bespoke-proxy.vercel.app/api/monday', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: body
+    });
+  } catch(fetchErr) {
+    throw new Error('Network error: ' + fetchErr.message);
+  }
+  if (!res.ok) {
+    var errText = '';
+    try { errText = await res.text(); } catch(e) {}
+    throw new Error('HTTP ' + res.status + ': ' + errText.slice(0,200));
+  }
+  var json = await res.json();
+  if (json.errors && json.errors.length) throw new Error(json.errors[0].message);
+  return json.data;
+}
+
+function sleep(ms) { return new Promise(function(r){ setTimeout(r, ms); }); }
+
+function cv(item, colId) {
+  if (colId === 'name') return item.name || null;
+  var col = (item.column_values || []).find(function(c){ return c.id === colId; });
+  if (!col) return null;
+  if (col.text && col.text.trim() !== '') return col.text.trim();
+  if (col.value && col.value !== 'null') {
+    try {
+      var p = JSON.parse(col.value);
+      if (p && p.url) return p.url;
+      if (p && p.text) return p.text;
+      if (p && p.name) return p.name;
+    } catch(e) {}
+    return col.value;
+  }
+  return null;
+}
+
+function cvUrl(item, colId) {
+  var col = (item.column_values || []).find(function(c){ return c.id === colId; });
+  if (!col || !col.value || col.value === 'null') return null;
+  try { return JSON.parse(col.value).url || null; } catch(e) { return null; }
+}
+
+function fmtDate(v) {
+  if (!v) return '-';
+  try { return new Date(v).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+  catch(e) { return v; }
+}
+
+function fmtPrice(v) {
+  if (!v && v !== 0) return '-';
+  var n = parseFloat(String(v).replace(/[^0-9.]/g,''));
+  return isNaN(n) ? String(v) : '$' + n.toLocaleString('en-US');
+}
+
+function fmtNum(v) {
+  if (!v && v !== 0) return '-';
+  var n = parseInt(v);
+  return isNaN(n) ? String(v) : n.toLocaleString('en-US');
+}
+
+function progress(pct, msg) {
+  document.getElementById('loader-bar').style.width = pct + '%';
+  document.getElementById('loader-status').textContent = msg;
+}
+
+function hideLoader() {
+  var el = document.getElementById('loader');
+  el.style.opacity = '0';
+  setTimeout(function(){ el.style.display = 'none'; }, 400);
+}
+
+function showError(msg, detail) {
+  document.getElementById('error-banner').style.display = 'block';
+  document.getElementById('error-msg').textContent = msg;
+  document.getElementById('error-detail').textContent = detail ? ' - ' + detail : '';
+  hideLoader();
+}
+
+function buildVideo(url) {
+  if (!url) return '<div class="embed-placeholder" style="min-height:160px;"><p>No video linked yet</p></div>';
+  var ytm = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([^&?\/\s]{11})/);
+  if (ytm) return '<div class="video-wrap"><iframe src="https://www.youtube.com/embed/'+ytm[1]+'" allowfullscreen></iframe></div>';
+  var vim = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vim) return '<div class="video-wrap"><iframe src="https://player.vimeo.com/video/'+vim[1]+'" allowfullscreen></iframe></div>';
+  return '<div class="embed-placeholder" style="min-height:80px;"><p><a href="'+url+'" target="_blank" style="color:var(--gold)">Open video</a></p></div>';
+}
+
+function buildWebsite(url) {
+  if (!url) return '<div class="embed-placeholder" style="min-height:120px;"><p>No website linked yet</p></div>';
+  return '<div class="website-wrap"><iframe src="'+url+'" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe><div class="website-badge">Live preview</div></div>';
+}
+
+function buildBrochure(url) {
+  if (!url) return '<div class="embed-placeholder" style="min-height:120px;"><p>No brochure linked yet</p></div>';
+  var gd = url.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
+  var embedUrl = gd ? 'https://drive.google.com/file/d/'+gd[1]+'/preview' : url;
+  return '<div class="pdf-wrap"><iframe src="'+embedUrl+'" allow="autoplay"></iframe></div>';
+}
+
+function renderListing(item) {
+  var street   = item.name || '-';
+  var city     = cv(item, C.city)  || '';
+  var state    = cv(item, C.state) || '';
+  var zip      = cv(item, C.zip)   || '';
+  var cityLine = [city, state, zip].filter(Boolean).join(', ');
+
+  document.getElementById('hdr-address').textContent = street;
+  document.getElementById('hdr-city').textContent    = cityLine;
+  document.getElementById('hdr-date').textContent    = new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  document.title = 'Bespoke Real Estate - ' + street;
+
+  document.getElementById('ov-address').textContent  = [street, cityLine].filter(Boolean).join(' - ');
+  document.getElementById('ov-price').textContent    = fmtPrice(cv(item, C.price));
+  document.getElementById('ov-status').innerHTML     = '<span class="badge badge-active">'+(cv(item,C.stage)||'-')+'</span>';
+  // DOM from formula column — try text first, then parse value
+  var domVal = (function(){
+    // Calculate from date listed since formula column returns null via API
+    var dateCol = (item.column_values||[]).find(function(c){ return c.id===C.dateListed; });
+    if (dateCol && dateCol.text && dateCol.text.trim()) {
+      var listed = new Date(dateCol.text.trim());
+      var today = new Date();
+      var diff = Math.floor((today - listed) / (1000 * 60 * 60 * 24));
+      return diff >= 0 ? diff : '-';
+    }
+    return '-';
+  })();
+  document.getElementById('ov-dom').textContent = domVal;
+  document.getElementById('ov-bed').textContent      = cv(item, C.bed)          || '-';
+  document.getElementById('ov-bath').textContent     = cv(item, C.bath)         || '-';
+  var sqft = cv(item, C.sqft);
+  document.getElementById('ov-sqft').textContent     = sqft ? parseInt(sqft).toLocaleString()+' sq ft' : '-';
+  document.getElementById('ov-type').textContent     = cv(item,C.propertyType)||cv(item,C.type)||'-';
+
+  document.getElementById('ov-listed').textContent   = fmtDate(cv(item, C.dateListed));
+
+  document.getElementById('eng-web').textContent      = fmtNum(cv(item, C.webViews));
+  document.getElementById('eng-brochure').textContent = fmtNum(cv(item, C.brochureViews));
+  document.getElementById('eng-video').textContent    = fmtNum(cv(item, C.videoViews));
+
+  var videoUrl    = cvUrl(item, C.videoLink)    || cv(item, C.videoLink);
+  var websiteUrl  = cvUrl(item, C.webLink)      || cv(item, C.webLink);
+  var brochureUrl = cvUrl(item, C.brochureLink) || cv(item, C.brochureLink);
+
+  document.getElementById('video-container').innerHTML    = buildVideo(videoUrl);
+  document.getElementById('website-container').innerHTML  = buildWebsite(websiteUrl);
+  document.getElementById('brochure-container').innerHTML = buildBrochure(brochureUrl);
+
+  var slug = street.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  document.getElementById('share-url').textContent = window.location.href;
+
+  // Set hashtag in social section
+  var tag = cv(item, C.hashtag) || '';
+  var cleanTag = tag.replace(/^#+/,'');
+  window._listingHashtag = cleanTag;
+  var postDates = cv(item, C.socialPostDates) || '';
+  window._socialPostDates = postDates ? postDates.replace(/\n/g, ',').split(',').map(function(d){ return d.trim(); }).filter(Boolean).join(' &nbsp;&middot;&nbsp; ') : '';
+  renderSocial(cleanTag);
+}
+
+function renderActivities(items, listingName, buyersMap, attendeeMap) {
+  attendeeMap = attendeeMap || {};
+  buyersMap = buyersMap || {};
+  // Filter by listing name in item name
+  var matched = items.filter(function(i) {
+    return i.name && i.name.toLowerCase().indexOf(listingName.toLowerCase()) !== -1;
+  });
+
+  var showings  = matched.filter(function(i){ return i._group && i._group.toUpperCase().indexOf('SHOW') !== -1; });
+  var ohs       = matched.filter(function(i){ return i._group && i._group.toUpperCase().indexOf('OPEN') !== -1; });
+  var inquiries = matched.filter(function(i){ return i._group && i._group.toUpperCase().indexOf('INQUIR') !== -1; });
+  var outreach  = matched.filter(function(i){ return i._group && i._group.toUpperCase().indexOf('OUTREACH') !== -1; });
+
+  // Sales Engagement stats
+  var totalInquiryQty  = inquiries.reduce(function(s,i){ return s+(parseFloat(cv(i,C.actQuantity))||0); },0);
+  var totalOutreachQty = outreach.reduce(function(s,i){ return s+(parseFloat(cv(i,C.actQuantity))||0); },0);
+  document.getElementById('se-showings').textContent  = showings.length || '0';
+  document.getElementById('se-inquiries').textContent = totalInquiryQty || '0';
+  document.getElementById('se-outreach').textContent  = totalOutreachQty || '0';
+
+  // Showings stats
+  var now    = Date.now();
+  var last30 = showings.filter(function(i){
+    var d = cv(i, C.actDate);
+    return d && (now - new Date(d).getTime()) < 30*86400000;
+  }).length;
+
+  document.getElementById('st-show-total').textContent = showings.length || '0';
+  document.getElementById('st-show-30').textContent    = last30;
+  document.getElementById('st-show-avg').textContent   = showings.length ? (showings.length/6).toFixed(1) : '0';
+
+  var showBody = document.getElementById('showings-body');
+  if (!showings.length) {
+    showBody.innerHTML = '<tr><td colspan="3" style="color:var(--text-dim);font-size:11px;padding:14px 0;">No showings logged for this listing yet.</td></tr>';
+  } else {
+    // Sort by date descending
+    showings.sort(function(a,b){ return new Date(cv(b,C.actDate)||0) - new Date(cv(a,C.actDate)||0); });
+    showBody.innerHTML = showings.map(function(i){
+      var feedback = cv(i, C.actFeedback) || '-';
+      var buyer = buyersMap[i.id] || '-';
+      return '<tr><td style="white-space:nowrap;width:110px">'+fmtDate(cv(i,C.actDate))+'</td><td>'+buyer+'</td><td class="feedback-cell">'+feedback+'</td></tr>';
+    }).join('');
+  }
+
+  // Open houses stats — use Quantity column
+  var totalAtt = ohs.reduce(function(s,i){ return s+(parseFloat(cv(i,C.actQuantity))||0); },0);
+  var avgAtt   = ohs.length ? Math.round(totalAtt/ohs.length) : 0;
+
+  document.getElementById('st-oh-total').textContent = ohs.length || '0';
+  document.getElementById('st-oh-att').textContent   = fmtNum(totalAtt)||'0';
+  document.getElementById('st-oh-avg').textContent   = avgAtt||'0';
+
+  var ohBody = document.getElementById('oh-body');
+  if (!ohs.length) {
+    ohBody.innerHTML = '<tr><td colspan="2" style="color:var(--text-dim);font-size:11px;padding:14px 0;">No open houses logged for this listing yet.</td></tr>';
+  } else {
+    ohs.sort(function(a,b){ return new Date(cv(b,C.actDate)||0) - new Date(cv(a,C.actDate)||0); });
+    ohBody.innerHTML = ohs.map(function(i){
+      return '<tr><td style="white-space:nowrap">'+fmtDate(cv(i,C.actDate))+'</td><td>'+(cv(i,C.actQuantity)||'-')+'</td></tr>';
+    }).join('');
+  }
+}
+
+function renderBrief(groups, listingName) {
+  var card = document.getElementById('brief-card');
+
+  // Find groups whose title contains the listing name
+  var matched = groups.filter(function(g){
+    return g.title && g.title.toLowerCase().indexOf(listingName.toLowerCase()) !== -1;
+  });
+
+  if (!matched.length) {
+  }
+
+  if (!matched.length) {
+    card.innerHTML = '<p style="font-size:12px;color:var(--text-dim);">No brief items found for this listing.</p>';
+    return;
+  }
+
+  var idCounter = 0;
+  card.innerHTML = matched.map(function(g) {
+    var itemsHTML = (g.items || []).map(function(item) {
+      var uid = 'brief-'+(idCounter++);
+      var hasSubs = item.subitems && item.subitems.length > 0;
+      var subs = hasSubs ? (item.subitems || []).map(function(s){
+        return '<div class="brief-subitem"><div class="brief-dot"></div><div class="brief-subitem-text">'+s.name+'</div></div>';
+      }).join('') : '';
+      var toggle = hasSubs ? '<div class="brief-toggle" id="toggle-'+uid+'">+</div>' : '<div style="width:20px"></div>';
+      var subsDiv = hasSubs ? '<div class="brief-subitems" id="subs-'+uid+'">'+subs+'</div>' : '';
+      var onclick = hasSubs ? ' onclick="toggleBrief(\'' + uid + '\')"' : '';
+      return '<div class="brief-item"><div class="brief-item-header"'+onclick+'><div class="brief-item-name">'+item.name+'</div>'+toggle+'</div>'+subsDiv+'</div>';
+    }).join('');
+    return '<div class="brief-group"><div class="brief-group-title">'+g.title+'</div>'+itemsHTML+'</div>';
+  }).join('');
+}
+
+function renderMarketing(items) {
+  var body = document.getElementById('marketing-body');
+  if (!items.length) {
+    body.innerHTML = '<tr><td colspan="2" style="color:var(--text-dim);font-size:11px;padding:14px 0;">No marketing campaigns linked to this listing yet.</td></tr>';
+    return;
+  }
+  items.sort(function(a,b){ return new Date(b.date||0) - new Date(a.date||0); });
+  body.innerHTML = items.map(function(i){
+    return '<tr><td>'+i.name+'</td><td style="white-space:nowrap;width:110px;color:var(--text-muted)">'+fmtDate(i.date)+'</td></tr>';
+  }).join('');
+}
+
+async function loadReport() {
+  document.getElementById('loader').style.opacity = '1';
+  document.getElementById('loader').style.display = 'flex';
+  document.getElementById('error-banner').style.display = 'none';
+  progress(10, 'Connecting to Monday.com...');
+
+  var params = new URLSearchParams(window.location.search);
+  var itemId = params.get('item');
+
+  try {
+    // 1 — Fetch listing
+    progress(20, 'Loading listing...');
+    var listing;
+    if (itemId) {
+      var d1 = await api('query { items(ids:['+itemId+']) { id name column_values { id type text value } } }');
+      listing = d1.items && d1.items[0];
+      if (!listing) throw new Error('Item '+itemId+' not found.');
+    } else {
+      var d1b = await api('query { boards(ids:['+BOARDS.listings+']) { groups(ids:["group_mkqwfn42"]) { items_page(limit:1) { items { id name column_values { id type text value } } } } } }');
+      listing = d1b.boards&&d1b.boards[0]&&d1b.boards[0].groups&&d1b.boards[0].groups[0]&&d1b.boards[0].groups[0].items_page&&d1b.boards[0].groups[0].items_page.items&&d1b.boards[0].groups[0].items_page.items[0];
+      if (!listing) throw new Error('No listings found. Add ?item=ITEM_ID to the URL.');
+    }
+
+    progress(35, 'Rendering listing...');
+    renderListing(listing);
+    var listingName = listing.name;
+
+    // 2 — Fetch activities (only the columns we need to stay under complexity limit)
+    progress(50, 'Loading activities...');
+    var d2 = await api('query { boards(ids:['+BOARDS.activities+']) { groups(ids:["topics","group_title","group_mkrcshsp","group_mkrc16wp"]) { id title items_page(limit:30) { items { id name column_values(ids:["date_mkrcgdvv","long_text_mksfdzhq","numeric_mm27m10m"]) { id type text value } } } } } }');
+    var actItems = [];
+    var actGroups = (d2.boards&&d2.boards[0]&&d2.boards[0].groups)||[];
+    actGroups.forEach(function(g){
+      (g.items_page&&g.items_page.items||[]).forEach(function(i){ i._group=g.title; actItems.push(i); });
+    });
+
+    // Fetch attendee counts for open house items via linked_items
+    var ohItems = actItems.filter(function(i){ return i._group && i._group.toUpperCase().indexOf('OPEN') !== -1 && i.name && i.name.toLowerCase().indexOf(listingName.toLowerCase()) !== -1; });
+    var attendeeMap = {};
+    if (ohItems.length) {
+      var ohIds = ohItems.map(function(i){ return i.id; });
+      var datt = await api('query($ids:[ID!]!) { items(ids:$ids) { id linked_items(link_to_item_column_id:"board_relation_mkt6fxn6",linked_board_id:18405256903) { id } linked_items_2: linked_items(link_to_item_column_id:"board_relation_mkt2zw51",linked_board_id:18405256903) { id } } }', {ids: ohIds});
+      (datt.items||[]).forEach(function(i){
+        var count = ((i.linked_items||[]).length) + ((i.linked_items_2||[]).length);
+        attendeeMap[i.id] = count;
+      });
+    }
+
+    progress(65, 'Rendering activities...');
+    renderActivities(actItems, listingName, {}, attendeeMap);
+
+    // 3 — Fetch brief — groups + items + subitems, no column_values (keeps complexity low)
+    progress(78, 'Loading brief...');
+    // Fetch brief groups + items (no subitems yet — keeps complexity low)
+    // Fetch brief groups — filter to only the group matching this listing
+    var d3 = await api('query { boards(ids:['+BOARDS.brief+']) { groups { id title items_page(limit:30) { items { id name } } } } }');
+    var rawGroups = (d3.boards&&d3.boards[0]&&d3.boards[0].groups)||[];
+
+    // Filter to only matching group first, then fetch subitems for those items only
+    var matchedGroups = rawGroups.filter(function(g){
+      return g.title && g.title.toLowerCase().indexOf(listingName.toLowerCase()) !== -1;
+    });
+    if (!matchedGroups.length) matchedGroups = rawGroups.slice(0,1);
+
+    var allBriefIds = [];
+    matchedGroups.forEach(function(g){
+      (g.items_page&&g.items_page.items||[]).forEach(function(i){ allBriefIds.push(i.id); });
+    });
+
+    var subMap = {};
+    if (allBriefIds.length) {
+      var d3b = await api('query($ids:[ID!]!) { items(ids:$ids) { id subitems { id name } } }', {ids: allBriefIds.slice(0,50)});
+      (d3b.items||[]).forEach(function(i){ subMap[i.id] = i.subitems||[]; });
+    }
+
+    var briefGroups = matchedGroups.map(function(g){
+      return {
+        id: g.id, title: g.title,
+        items: (g.items_page&&g.items_page.items||[]).map(function(i){
+          return { id:i.id, name:i.name, subitems: subMap[i.id]||[] };
+        })
+      };
+    });
+
+    progress(92, 'Rendering brief...');
+    renderBrief(briefGroups, listingName);
+
+    // Fetch Corporate Marketing via linked_items
+    progress(94, 'Loading marketing...');
+    var mktNames = [];
+    try {
+      var mktId = itemId || listing.id;
+      var d4 = await api('query { items(ids:[' + mktId + ']) { linked_items(link_to_item_column_id: "board_relation_mkqytt16", linked_board_id: ' + BOARDS.marketing + ') { id name column_values(ids: ["date4"]) { id text } } } }');
+      var linkedMkt = (d4.items&&d4.items[0]&&d4.items[0].linked_items)||[];
+      mktNames = linkedMkt.map(function(i){
+        var dateCol = (i.column_values||[]).find(function(c){ return c.id==='date4'; });
+        return { name: i.name, date: dateCol ? dateCol.text : '' };
+      });
+    } catch(e) { console.log('Marketing fetch error:', e.message); }
+    renderMarketing(mktNames);
+
+    progress(100, 'Done');
+    setTimeout(hideLoader, 300);
+
+  } catch(err) {
+    console.error(err);
+    showError('Could not load data', err.message);
+  }
+}
+
+function toggleBrief(uid) {
+  var subs = document.getElementById('subs-'+uid);
+  var toggle = document.getElementById('toggle-'+uid);
+  if (!subs) return;
+  var isOpen = subs.classList.contains('open');
+  subs.classList.toggle('open', !isOpen);
+  toggle.classList.toggle('open', !isOpen);
+  toggle.textContent = isOpen ? '+' : '−';
+}
+
+function renderSocial(tag) {
+  var cleanTag = tag ? tag.replace(/^#+/,'') : '';
+  var igUrl   = cleanTag ? 'https://www.instagram.com/explore/tags/'+cleanTag+'/' : 'https://www.instagram.com/bespokerealestategroup/';
+  var fbUrl   = cleanTag ? 'https://www.facebook.com/hashtag/'+cleanTag : 'https://www.facebook.com/bespokerealestategroup';
+  var liUrl   = cleanTag ? 'https://www.linkedin.com/search/results/content/?keywords=%23'+cleanTag : 'https://www.linkedin.com/company/bespoke-real-estate';
+  var display = cleanTag ? '#'+cleanTag : 'No hashtag set on this listing';
+
+  document.getElementById('social-section').innerHTML =
+    '<div class="card" style="margin-bottom:10px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">' +
+        '<div>' +
+          '<div class="stat-label" style="margin-bottom:6px;">Listing hashtag</div>' +
+          '<div style="font-family:\'Cormorant Garamond\',serif;font-size:28px;font-weight:300;color:var(--gold)">'+display+'</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<a href="'+igUrl+'" target="_blank" class="platform-link-btn">Instagram</a>' +
+          '<a href="'+fbUrl+'" target="_blank" class="platform-link-btn">Facebook</a>' +
+          '<a href="'+liUrl+'" target="_blank" class="platform-link-btn">LinkedIn</a>' +
+        '</div>' +
+      '</div>' +
+      '<div style="border-top:0.5px solid var(--border2);padding-top:14px;">' +
+        '<div class="stat-label" style="margin-bottom:10px;">Post Dates</div>' +
+        '<div id="social-post-dates" style="font-size:12px;color:var(--text-muted);line-height:2;">' +
+          (window._socialPostDates ? window._socialPostDates : '<span style="color:var(--text-dim)">No post dates recorded.</span>') +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div id="post-embeds-zone"></div>';
+}
+
+function switchPlatform(id, btn) {
+  document.querySelectorAll('.platform-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.platform-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function copyLink(btn) {
+  var url = document.getElementById('share-url').textContent;
+  navigator.clipboard.writeText(url).then(function(){
+    btn.textContent = 'Copied!';
+    setTimeout(function(){ btn.textContent = 'Copy link'; }, 2000);
+  });
+}
+
+window.addEventListener('DOMContentLoaded', loadReport);
+</script>
+</body>
+</html>
